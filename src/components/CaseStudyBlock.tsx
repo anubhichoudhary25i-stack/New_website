@@ -9,16 +9,18 @@ import {
 import { ChevronLeft, ChevronRight, Expand, Sparkles, X } from 'lucide-react';
 import type { CaseStudyData } from '../data/portfolioData';
 
-const AnimatedCounter: React.FC<{ target: number; suffix?: string }> = ({
-  target,
-  suffix = '',
-}) => {
+const AnimatedCounter: React.FC<{
+  target: number;
+  suffix?: string;
+  immediate?: boolean;
+}> = ({ target, suffix = '', immediate = false }) => {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const active = immediate || inView;
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!inView) return;
+    if (!active) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       setCount(target);
@@ -41,7 +43,7 @@ const AnimatedCounter: React.FC<{ target: number; suffix?: string }> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [inView, target]);
+  }, [active, target]);
 
   return (
     <span ref={ref}>
@@ -139,10 +141,20 @@ export const CaseStudyBlock: React.FC<CaseStudyBlockProps> = ({
     <article
       id={data.id}
       data-hat-id={data.hatId}
-      className="scroll-mt-28 rounded-[36px] sm:rounded-[44px] border border-[#D7E2EA]/15 bg-white/[0.025] p-5 sm:p-8 md:p-10 lg:p-12"
+      className={
+        hidePortrait
+          ? 'scroll-mt-28 rounded-[32px] sm:rounded-[40px] border border-[#D7E2EA]/15 bg-white/[0.025] p-5 sm:p-7 xl:p-9'
+          : 'scroll-mt-28 rounded-[36px] sm:rounded-[44px] border border-[#D7E2EA]/15 bg-white/[0.025] p-5 sm:p-8 md:p-10 lg:p-12'
+      }
     >
       {/* Case Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-10 pb-6 border-b border-[#D7E2EA]/10">
+      <div
+        className={
+          hidePortrait
+            ? 'flex flex-col gap-3 mb-7 sm:mb-8 pb-5 border-b border-[#D7E2EA]/10'
+            : 'flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-10 pb-6 border-b border-[#D7E2EA]/10'
+        }
+      >
         <div>
           <span
             className="inline-block text-xs font-semibold uppercase tracking-[0.2em] mb-2"
@@ -150,11 +162,23 @@ export const CaseStudyBlock: React.FC<CaseStudyBlockProps> = ({
           >
             {data.caseNumber}
           </span>
-          <h3 className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white">
+          <h3
+            className={
+              hidePortrait
+                ? 'text-2xl sm:text-3xl xl:text-4xl font-black uppercase tracking-tight text-white'
+                : 'text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight text-white'
+            }
+          >
             {data.title}
           </h3>
         </div>
-        <p className="max-w-md text-sm sm:text-base font-light text-[#D7E2EA]/75 leading-relaxed">
+        <p
+          className={
+            hidePortrait
+              ? 'max-w-2xl text-sm sm:text-base font-light text-[#D7E2EA]/75 leading-relaxed'
+              : 'max-w-md text-sm sm:text-base font-light text-[#D7E2EA]/75 leading-relaxed'
+          }
+        >
           {data.subtitle}
         </p>
       </div>
@@ -179,10 +203,14 @@ export const CaseStudyBlock: React.FC<CaseStudyBlockProps> = ({
         >
           {data.highlightBanner && (
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.55 }}
+              initial={{ opacity: 0, y: 20 }}
+              {...(hidePortrait
+                ? { animate: { opacity: 1, y: 0 } }
+                : {
+                    whileInView: { opacity: 1, y: 0 },
+                    viewport: { once: true, amount: 0.3 },
+                  })}
+              transition={{ duration: 0.45, delay: hidePortrait ? 0.08 : 0 }}
               className="relative overflow-hidden rounded-3xl p-[2px]"
               style={{
                 background:
@@ -200,6 +228,7 @@ export const CaseStudyBlock: React.FC<CaseStudyBlockProps> = ({
                     <AnimatedCounter
                       target={data.highlightBanner.targetNumber}
                       suffix={data.highlightBanner.suffix}
+                      immediate={hidePortrait}
                     />
                   </span>{' '}
                   {data.highlightBanner.headline}
@@ -214,18 +243,26 @@ export const CaseStudyBlock: React.FC<CaseStudyBlockProps> = ({
           <div
             className={
               hidePortrait
-                ? 'grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5'
+                ? 'grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4'
                 : 'grid grid-cols-1 gap-3.5 sm:gap-4'
             }
           >
             {data.achievements.map((item, idx) => (
               <motion.div
                 key={item.label}
-                initial={{ opacity: 0, y: hidePortrait ? 18 : 0, x: hidePortrait ? 0 : 20 }}
-                whileInView={{ opacity: 1, y: 0, x: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className="group rounded-3xl border border-[#D7E2EA]/15 bg-[#121316]/90 p-5 sm:p-6 transition-colors duration-200 hover:border-[#D7E2EA]/40 flex flex-col justify-between"
+                initial={{ opacity: 0, y: hidePortrait ? 16 : 0, x: hidePortrait ? 0 : 20 }}
+                {...(hidePortrait
+                  ? { animate: { opacity: 1, y: 0, x: 0 } }
+                  : {
+                      whileInView: { opacity: 1, y: 0, x: 0 },
+                      viewport: { once: true, amount: 0.25 },
+                    })}
+                transition={{ duration: 0.45, delay: (hidePortrait ? 0.14 : 0) + idx * 0.08 }}
+                className={
+                  hidePortrait
+                    ? 'group rounded-3xl border border-[#D7E2EA]/15 bg-[#121316]/90 p-4 sm:p-5 transition-colors duration-200 hover:border-[#D7E2EA]/40 flex flex-col justify-between'
+                    : 'group rounded-3xl border border-[#D7E2EA]/15 bg-[#121316]/90 p-5 sm:p-6 transition-colors duration-200 hover:border-[#D7E2EA]/40 flex flex-col justify-between'
+                }
               >
                 <div
                   className={
@@ -271,10 +308,14 @@ export const CaseStudyBlock: React.FC<CaseStudyBlockProps> = ({
             <motion.button
               key={img.src}
               type="button"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, delay: (idx % 4) * 0.06 }}
+              initial={{ opacity: 0, y: 18 }}
+              {...(hidePortrait
+                ? { animate: { opacity: 1, y: 0 } }
+                : {
+                    whileInView: { opacity: 1, y: 0 },
+                    viewport: { once: true, amount: 0.15 },
+                  })}
+              transition={{ duration: 0.42, delay: (hidePortrait ? 0.24 : 0) + (idx % 4) * 0.05 }}
               onClick={() => setLightboxIdx(idx)}
               className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-[#D7E2EA]/15 bg-[#111216] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
               aria-label={`Preview ${img.title}`}
